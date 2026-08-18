@@ -1,0 +1,14 @@
+[metadata]
+name = "readonly-session-writes"
+difficulty = "hard"
+
+[environment]
+cpus = 1
+memory_mb = 1024
+allow_internet = false
+
+[agent]
+timeout_sec = 240
+
+[verifier]
+timeout_sec = 45
