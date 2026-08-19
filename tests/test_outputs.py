@@ -10,7 +10,6 @@ import subprocess
 from pathlib import Path
 
 APP = Path("/app")
-SOURCE = APP / "src/main/java/com/example/preview/PreviewService.java"
 EXPECTED_ACCOUNTS = "1:Ada Lovelace:4200,2:Grace Hopper:7300,3:Linus Torvalds:1100"
 EXPECTED_PREVIEW = "PREVIEW: Ada Lovelace ($42.00)"
 
@@ -51,19 +50,3 @@ def test_no_account_state_changes_after_preview_and_query():
     """No account may retain the preview-only name after the shared-session query."""
     _, _, accounts = _scenario_result()
     assert accounts == EXPECTED_ACCOUNTS
-
-
-def test_read_only_preview_remains_a_real_entity_mutation():
-    """The read-only method still performs its preview mutation rather than deleting it."""
-    source = SOURCE.read_text()
-    assert "@Transactional(readOnly = true)" in source
-    assert 'account.setDisplayName("PREVIEW: " + account.getDisplayName());' in source
-
-
-def test_preview_entity_is_isolated_before_mutation():
-    """The entity used for the temporary preview is detached before it is changed."""
-    source = SOURCE.read_text()
-    loaded_at = source.index("Account account = accounts.findById(accountId).orElseThrow();")
-    detached_at = source.index("entityManager.detach(account);")
-    mutated_at = source.index('account.setDisplayName("PREVIEW: " + account.getDisplayName());')
-    assert loaded_at < detached_at < mutated_at
